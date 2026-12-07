@@ -43,6 +43,7 @@ npm run dev:nuxt     # Nuxt on :3000
 | --- | --- | --- | --- |
 | Nuxt | `nuxt/.env` | `NUXT_STRAPI_URL` (server-side) | `http://localhost:1337` |
 | Nuxt | `nuxt/.env` | `NUXT_PUBLIC_STRAPI_URL` (browser) | `http://localhost:1337` |
+| Nuxt | `nuxt/.env` | `NUXT_FICHE_DB_PATH` (fiche technique SQLite) | `./data/fiche-tech.db` |
 | Strapi | `strapi/.env` | `HOST`, `PORT`, `APP_KEYS`, ... | generated on scaffold |
 
 Copy `nuxt/.env.example` to `nuxt/.env` if you need to override the Strapi URL. Strapi already has a generated `strapi/.env` (SQLite database at `strapi/.tmp/data.db`).
@@ -80,6 +81,7 @@ the host.
 ├── docker-compose.yml       # Strapi + Nuxt, attached to NPM's Docker network
 ├── .env.example             # Compose secrets, public URLs and NPM network
 ├── nuxt/Dockerfile          # Builds the standalone Nuxt server
+├── nuxt/docker-entrypoint.sh
 ├── strapi/Dockerfile        # Builds the Strapi admin + server
 └── strapi/docker-entrypoint.sh
 ```
@@ -90,8 +92,10 @@ containers:
 
 - `data/strapi/db/data.db` — SQLite database
 - `data/strapi/uploads/` — uploaded media
+- `data/fiche-tech/fiche-tech.db` — SQLite database for the fiche technique builder
+- `data/fiche-tech/uploads/` — audio files uploaded from fiche technique performance blocks (25 MB max per file)
 
-Both directories are ignored by git and must be backed up.
+These directories are ignored by git and must be backed up.
 
 ### Requirements
 
@@ -223,13 +227,13 @@ admin build step on the server. Existing SQLite data and uploads stay in
 
 ### Backups and restore
 
-The whole runtime state is contained in `data/strapi`. Stop Strapi briefly so
-the SQLite file is consistent:
+The runtime state is contained in `data/strapi` and `data/fiche-tech`. Stop both
+apps briefly so the SQLite files are consistent:
 
 ```bash
-docker compose stop strapi
-tar -czf "backup-$(date +%F-%H%M).tar.gz" data/strapi
-docker compose start strapi
+docker compose stop strapi nuxt
+tar -czf "backup-$(date +%F-%H%M).tar.gz" data/strapi data/fiche-tech
+docker compose start strapi nuxt
 ```
 
 Keep a separate copy of `.env` in a safe place: it contains the Strapi secrets
@@ -250,6 +254,10 @@ the container can keep running as the unprivileged `node` user.
 
 - `NUXT_STRAPI_URL=http://strapi:1337` is used by the Nuxt server inside the
   Docker network.
+- `NUXT_FICHE_DB_PATH=/app/data/fiche-tech.db` is set in `docker-compose.yml`;
+  the entrypoint fixes ownership of the bind-mounted `/app/data` directory.
+  Fiche technique audio uploads live next to the database in
+  `/app/data/uploads/`, so they are covered by the same volume and backup.
 - `NUXT_PUBLIC_STRAPI_URL` and `PUBLIC_URL` must use the public API URL
   (`https://api.nellvand.fr`). The browser uses it for API requests and
   `/uploads/...` media.

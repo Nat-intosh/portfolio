@@ -50,6 +50,9 @@ export default defineNuxtConfig({
     plugins: [tailwindcss()],
   },
   runtimeConfig: {
+    // SQLite database for the fiche technique builder. In Docker this is
+    // NUXT_FICHE_DB_PATH=/app/data/fiche-tech.db with a bind-mounted volume.
+    ficheDbPath: './data/fiche-tech.db',
     // Server-side URL: in Docker this can be the internal service name,
     // e.g. NUXT_STRAPI_URL=http://strapi:1337
     strapiUrl: 'http://localhost:1337',

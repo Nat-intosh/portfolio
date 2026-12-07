@@ -31,10 +31,20 @@ ENV NITRO_PORT=3000
 ENV NUXT_TELEMETRY_DISABLED=1
 ENV HOME=/home/node
 
+# gosu lets the entrypoint keep the bind-mounted fiche technique data
+# directory writable, then drop privileges before starting Nitro.
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends gosu ca-certificates \
+    && rm -rf /var/lib/apt/lists/*
+
 COPY --from=build --chown=node:node /app/.output ./.output
 
-USER node
+COPY --chown=root:root docker-entrypoint.sh /usr/local/bin/docker-entrypoint.sh
+RUN chmod +x /usr/local/bin/docker-entrypoint.sh \
+    && mkdir -p /app/data \
+    && chown -R node:node /app/data
 
 EXPOSE 3000
 
+ENTRYPOINT ["/usr/local/bin/docker-entrypoint.sh"]
 CMD ["node", ".output/server/index.mjs"]

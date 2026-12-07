@@ -74,7 +74,10 @@ services:
       TZ: ${TZ:-Europe/Paris}
       NUXT_STRAPI_URL: ${NUXT_STRAPI_URL:-http://strapi:1337}
       NUXT_PUBLIC_STRAPI_URL: ${NUXT_PUBLIC_STRAPI_URL:?Set NUXT_PUBLIC_STRAPI_URL in .env}
+      NUXT_FICHE_DB_PATH: /app/data/fiche-tech.db
       NUXT_TELEMETRY_DISABLED: "1"
+    volumes:
+      - ./data/fiche-tech:/app/data
     depends_on:
       strapi:
         condition: service_healthy

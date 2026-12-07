@@ -11,5 +11,5 @@ await useProjectCategories()
   <Navbar v-if="route.meta.navbar !== false" />
   <NuxtPage />
 
-  <Footer />
+  <Footer v-if="route.meta.footer !== false" />
 </template>

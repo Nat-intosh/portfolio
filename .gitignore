@@ -34,4 +34,5 @@ nuxt/.nuxt/
 nuxt/.output/
 nuxt/.nitro/
 nuxt/.data/
+nuxt/data/
 nuxt/dist/
