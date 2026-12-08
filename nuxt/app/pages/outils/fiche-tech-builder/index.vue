@@ -70,12 +70,12 @@ async function resumeSession() {
           </span>
         </button>
 
-        <div class="rounded-lg border border-white/2 bg-white/[0.04] px-6 py-8">
+        <div class="rounded-lg border border-white/2 bg-white/[0.04] px-6 py-16">
           <h2 class="font-mattone text-2xl">Reprendre une session</h2>
           <p class="mt-2 text-sm text-white">
-            Colle le lien que tu as enregistré.
+            Ouvre le lien de session dans ton navigateur.
           </p>
-          <div class="mt-4 flex flex-col gap-2 sm:flex-row">
+          <!-- <div class="mt-4 flex flex-col gap-2 sm:flex-row">
             <input
               v-model="resumeLink"
               type="text"
@@ -90,9 +90,16 @@ async function resumeSession() {
             >
               Ouvrir
             </button>
-          </div>
+          </div> -->
         </div>
       </div>
+
+      <NuxtLink
+        to="/outils/fiche-tech-builder/mes-fiches"
+        class="mt-5 inline-flex items-center gap-2 text-sm text-white transition hover:text-[#F59BD3]"
+      >
+        Retrouver les fiches enregistrées dans ce navigateur
+      </NuxtLink>
 
       <p v-if="error" class="mt-5 rounded border border-red-400/30 bg-red-400/10 px-4 py-3 text-sm text-red-200">
         {{ error }}

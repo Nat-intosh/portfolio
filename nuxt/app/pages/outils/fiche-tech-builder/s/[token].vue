@@ -1044,7 +1044,7 @@ function removeCue(item: FicheSoundItem, index: number) {
               <Icon name="lucide:sliders-horizontal" class="mr-2 inline size-4" />
               Espace technicien∙ne
             </button>
-            <a :href="pdfUrl" download :class="secondaryButton">
+            <a :href="pdfUrl" download :class="[secondaryButton, 'inline-flex items-center justify-center']">
               <Icon name="lucide:file-down" class="mr-2 inline size-4" />
               Télécharger le PDF
             </a>
@@ -1056,34 +1056,34 @@ function removeCue(item: FicheSoundItem, index: number) {
         </div>
         
         <!-- Technician one-page space -->
-        <div v-else-if="viewMode === 'technicien'" class="mx-auto max-w-5xl">
-          <div class="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+        <div v-else-if="viewMode === 'technicien'" class="mx-auto max-w-6xl">
+          <div class="gap-4">
             <div>
-              <p class="text-sm uppercase tracking-[0.2em] text-[#C47CF7]">Espace technicien∙ne</p>
-              <h1 class="mt-3 font-mattone text-3xl md:text-4xl">
-                {{ forms.general.event || forms.general.collective || 'Fiche technique' }}
+              <h1 class="mt-4 font-mattone text-3xl md:text-4xl">
+                Espace technicien∙ne.
               </h1>
-              <p class="mt-2 text-sm text-white/55">
-                Toutes les informations sur une page, modifiables directement.
+              <p class="mt-4 text-sm text-white">
+                {{ forms.general.event || forms.general.collective || 'Fiche technique' }}
               </p>
-            </div>
-            <div class="flex flex-wrap gap-2">
-              <a :href="pdfUrl" download class="inline-flex items-center gap-2 rounded border border-white/15 px-3 py-2 text-sm text-white/75 transition hover:border-white/35 hover:text-white">
+
+              <a :href="pdfUrl" download :class="[primaryButton, 'mt-8 inline-flex gap-2 items-center justify-center']">
                 <Icon name="lucide:file-down" class="size-4" />
-                PDF
+                Télécharger le PDF
               </a>
-              <a v-if="hasAudioFiles" :href="soundsZipUrl" download class="inline-flex items-center gap-2 rounded border border-white/15 px-3 py-2 text-sm text-white/75 transition hover:border-white/35 hover:text-white">
+              <a v-if="hasAudioFiles" :href="soundsZipUrl" download :class="[secondaryButton, 'mt-2 inline-flex gap-2 items-center justify-center']">
                 <Icon name="lucide:archive" class="size-4" />
-                Sons ({{ audioFileCount }})
+                Télécharger les sons ({{ audioFileCount }})
               </a>
               <span v-else class="inline-flex items-center gap-2 rounded border border-white/10 px-3 py-2 text-sm text-white/30">
                 <Icon name="lucide:archive" class="size-4" />
                 Sons
               </span>
             </div>
+            
+            
           </div>
 
-          <section class="mt-8">
+          <section class="mt-16">
             <h2 class="font-mattone text-2xl">Informations générales</h2>
             <div class="mt-4 grid gap-5 md:grid-cols-2">
               <label :class="labelClass">
@@ -1143,21 +1143,39 @@ function removeCue(item: FicheSoundItem, index: number) {
             </div>
           </section>
 
-          <section class="mt-8">
-            <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <section class="mt-16">
+            <div class="flex flex-col gap-3">
               <h2 class="font-mattone text-2xl">Horaires</h2>
-              <button
-                type="button"
-                :class="secondaryButton"
-                class="shrink-0 self-start sm:self-auto"
-                @click="toggleScheduleDates"
-              >
-                <Icon
-                  :name="scheduleUsesDates ? 'lucide:calendar-off' : 'lucide:calendar-plus'"
-                  class="mr-2 inline size-4 align-[-2px]"
-                />
-                {{ scheduleUsesDates ? 'Retirer les dates' : 'Ajouter les dates' }}
-              </button>
+              <div
+            class="flex flex-col gap-3 rounded-lg border border-white/10 bg-white/[0.04] p-4 sm:flex-row sm:items-center sm:justify-between"
+          >
+            <div>
+              <p class="text-sm font-medium text-white/80">
+                {{ scheduleUsesDates ? 'Horaires avec dates' : 'Horaires uniquement' }}
+              </p>
+              <p class="mt-0.5 text-xs text-white/80">
+                {{
+                  scheduleUsesDates
+                    ? forms.general.date
+                      ? `Dates préremplies sur le ${formatDateLabel(forms.general.date)}.`
+                      : 'Les dates sont préremplies sur la date de l’évènement.'
+                    : 'Les horaires sont calés sur la date de l’évènement.'
+                }}
+              </p>
+            </div>
+            <button
+              type="button"
+              :class="subtleButton"
+              class="shrink-0 self-start sm:self-auto"
+              @click="toggleScheduleDates"
+            >
+              <Icon
+                :name="scheduleUsesDates ? 'lucide:calendar-off' : 'lucide:calendar-plus'"
+                class="mr-2 inline size-4 align-[-2px]"
+              />
+              {{ scheduleUsesDates ? 'Retirer les dates' : 'Ajouter les dates' }}
+            </button>
+          </div>
             </div>
             <div
               :key="scheduleUsesDates ? 'tech-dates' : 'tech-times'"
@@ -1179,7 +1197,7 @@ function removeCue(item: FicheSoundItem, index: number) {
                     inputmode="numeric"
                     maxlength="5"
                     placeholder="HH:MM"
-                    :class="[inputBase, 'w-24 shrink-0']"
+                    :class="[inputBase]"
                     @input="onScheduleTimeInput(field.key, $event)"
                     @blur="onScheduleTimeBlur(field.key)"
                   />
@@ -1199,7 +1217,7 @@ function removeCue(item: FicheSoundItem, index: number) {
             </div>
           </section>
 
-          <section class="mt-8">
+          <section class="mt-16">
             <div class="flex items-center justify-between gap-3">
               <h2 class="font-mattone text-2xl">Déroulé</h2>
               <span class="text-xs text-white/35">Clique sur un bloc pour le modifier</span>
@@ -1331,6 +1349,14 @@ function removeCue(item: FicheSoundItem, index: number) {
                 Copier le lien
               </button>
             </div>
+            <NuxtLink
+              to="/outils/fiche-tech-builder/mes-fiches"
+              class="mt-4 inline-flex items-center gap-2 text-xs text-white/55 transition hover:text-[#F59BD3]"
+            >
+              <Icon name="lucide:file-stack" class="size-3.5" />
+              Retrouver toutes mes fiches
+              <Icon name="lucide:arrow-right" class="size-3.5" />
+            </NuxtLink>
           </section>
 
           <p v-if="lastError" class="mt-6 rounded border border-amber-400/30 bg-amber-400/10 px-4 py-3 text-sm text-amber-100">
@@ -1378,6 +1404,15 @@ function removeCue(item: FicheSoundItem, index: number) {
             </button>
             
           </div>
+
+          <NuxtLink
+            to="/outils/fiche-tech-builder/mes-fiches"
+            class="mt-6 inline-flex items-center gap-2 text-sm text-white/55 transition hover:text-[#F59BD3]"
+          >
+            <Icon name="lucide:file-stack" class="size-4" />
+            Retrouver mes fiches enregistrées dans ce navigateur
+            <Icon name="lucide:arrow-right" class="size-4" />
+          </NuxtLink>
         </section>
 
         <!-- Step 1: general info -->

@@ -46,6 +46,8 @@ export interface FicheSession {
   sectionsRevision: number
   blocks: FicheBlock[]
   blocksRevision: number
+  createdAt: string
+  updatedAt: string
 }
 
 export function ficheApiError(error: unknown) {
@@ -105,6 +107,18 @@ export function rememberFicheCreator(token: string) {
 
 export function isFicheCreator(token: string) {
   return readTokenList(CREATOR_TOKENS_KEY).includes(token)
+}
+
+export function getFicheCreatorTokens() {
+  return readTokenList(CREATOR_TOKENS_KEY)
+}
+
+export function forgetFicheCreator(token: string) {
+  const tokens = readTokenList(CREATOR_TOKENS_KEY)
+  writeTokenList(
+    CREATOR_TOKENS_KEY,
+    tokens.filter((item) => item !== token),
+  )
 }
 
 export function dismissFicheOnboarding(token: string) {

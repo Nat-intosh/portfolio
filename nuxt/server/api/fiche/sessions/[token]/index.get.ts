@@ -11,5 +11,7 @@ export default defineEventHandler((event) => {
     sectionsRevision: session.sectionsRevision,
     blocks: getBlocks(session.token),
     blocksRevision: session.blocksRevision,
+    createdAt: session.createdAt,
+    updatedAt: session.updatedAt,
   }
 })

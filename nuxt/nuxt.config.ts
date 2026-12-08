@@ -49,6 +49,14 @@ export default defineNuxtConfig({
   vite: {
     plugins: [tailwindcss()],
   },
+  nitro: {
+    serverAssets: [
+      {
+        baseName: 'fiche-fonts',
+        dir: './app/assets/fonts',
+      },
+    ],
+  },
   runtimeConfig: {
     // SQLite database for the fiche technique builder. In Docker this is
     // NUXT_FICHE_DB_PATH=/app/data/fiche-tech.db with a bind-mounted volume.
