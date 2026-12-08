@@ -82,20 +82,20 @@ const forms = reactive<FicheSections>({
 })
 
 const steps = [
-  { number: 1, label: 'Infos' },
-  { number: 2, label: 'Horaires' },
-  { number: 3, label: 'Perfs' },
-  { number: 4, label: 'Détails' },
+  { number: 1, label: 'infos' },
+  { number: 2, label: 'horaires' },
+  { number: 3, label: 'perfs' },
+  { number: 4, label: 'détails' },
 ] as const
 
 const inputBase =
-  'w-full rounded border border-white/20 bg-[#0E0E10] px-3 py-2 text-sm text-white outline-none transition placeholder:text-white/30 focus:border-[#C47CF7] [color-scheme:dark]'
+  'w-full rounded-md border border-white/20 bg-[#0E0E10] px-3 py-2 text-sm text-white outline-none transition placeholder:text-white/40 focus:border-[#C47CF7] [color-scheme:dark]'
 const inputClass = `mt-1 ${inputBase}`
-const labelClass = 'block text-sm font-medium text-white/75'
+const labelClass = 'block text-sm font-medium text-white'
 const secondaryButton =
-  'rounded border border-white/20 px-4 py-2 text-sm text-white/80 transition hover:border-white/40 hover:text-white disabled:cursor-not-allowed disabled:opacity-35'
+  'w-full rounded border border-white/20 px-4 py-2 text-sm text-white/80 transition hover:border-white/40 hover:text-white disabled:cursor-not-allowed font-mattone disabled:opacity-35'
 const primaryButton =
-  'rounded bg-[#C47CF7] px-4 py-2 text-sm font-medium text-[#0E0E10] transition hover:bg-[#F59BD3] disabled:cursor-wait disabled:opacity-60'
+  'w-full rounded bg-[#C47CF7] font-mattone px-4 py-2 text-sm font-medium text-[#0E0E10] transition hover:bg-[#F59BD3] disabled:cursor-wait disabled:opacity-60'
 const subtleButton =
   'inline-flex items-center gap-1.5 rounded border border-white/15 px-3 py-1.5 text-xs text-white/70 transition hover:border-[#C47CF7]/60 hover:text-white'
 
@@ -452,6 +452,7 @@ const blockDefaults: Record<FicheBlockType, Record<string, string>> = {
   performance: {
     artist: '',
     sounds: '',
+    details: '',
     triggerWarning: '',
     lightCues: '',
   },
@@ -803,7 +804,11 @@ function blockTitle(block: FicheBlock) {
 function blockSubtitle(block: FicheBlock) {
   if (block.type === 'performance') {
     const sounds = parseSoundItems(block.payload).map(soundLabel)
-    const parts = [...sounds, block.payload.triggerWarning ? 'Trigger warning' : '']
+    const parts = [
+      ...sounds,
+      block.payload.details ? `Détails : ${block.payload.details}` : '',
+      block.payload.triggerWarning ? 'Trigger warning' : '',
+    ]
       .filter(Boolean)
       .join(' · ')
     return parts
@@ -828,6 +833,11 @@ function removeSound(item: FicheSoundItem) {
   if (index < 0) return
   delete audioPositions[item.id]
   panelSounds.value.splice(index, 1)
+}
+
+function onSoundTextInput(item: FicheSoundItem, event: Event) {
+  if (item.file) return
+  item.text = (event.target as HTMLInputElement).value
 }
 
 async function onSoundFileSelected(item: FicheSoundItem, event: Event) {
@@ -884,30 +894,30 @@ function removeCue(item: FicheSoundItem, index: number) {
 
 <template>
   <div class="min-h-screen bg-[#0E0E10] font-porpora text-white">
-    <header class="sticky top-0 z-30 border-b border-white/10 bg-[#0E0E10]/95 backdrop-blur">
+    <header class="sticky top-0 z-30 bg-[#0E0E10]/95 backdrop-blur pt-4">
       <div class="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3 md:px-6">
         <NuxtLink
           to="/outils/fiche-tech-builder"
-          class="font-mattone text-lg text-white transition hover:text-[#F59BD3]"
+          class="font-mattone font-bold text-sm md:text-lg text-white transition hover:text-[#F59BD3]"
         >
-          Fiche technique
+          Fiche tech builder
         </NuxtLink>
 
         <div class="flex items-center gap-2">
-          <span class="hidden text-xs text-white/45 sm:inline">
+          <span class="hidden text-sm text-white/45 sm:inline">
             {{ dirtySections.size ? 'Enregistrement…' : 'À jour' }}
           </span>
-          <button
+          <!-- <button
             v-if="viewMode === 'overview'"
             type="button"
             class="inline-flex items-center gap-2 rounded border border-white/15 px-2.5 py-1.5 text-sm text-white/75 transition hover:border-white/35 hover:text-white sm:px-3"
             @click="setViewMode('technicien')"
           >
             <Icon name="lucide:sliders-horizontal" class="size-4" />
-            <span class="hidden sm:inline">Espace technicien</span>
+            <span class="hidden sm:inline">Espace technicien∙ne</span>
             <span class="sm:hidden">Technicien</span>
-          </button>
-          <button
+          </button> -->
+          <!-- <button
             v-else
             type="button"
             class="inline-flex items-center gap-2 rounded border border-white/15 px-2.5 py-1.5 text-sm text-white/75 transition hover:border-white/35 hover:text-white sm:px-3"
@@ -915,46 +925,44 @@ function removeCue(item: FicheSoundItem, index: number) {
           >
             <Icon name="lucide:eye" class="size-4" />
             Aperçu
-          </button>
+          </button> -->
           <button
             type="button"
-            class="inline-flex items-center gap-2 rounded border border-[#C47CF7]/40 px-3 py-1.5 text-sm text-[#C47CF7] transition hover:bg-[#C47CF7] hover:text-[#0E0E10]"
+            class="inline-flex items-center gap-2 mx-4 rounded text-sm text-white transition hover:text-[#C47CF7]"
             @click="copyLink"
           >
             <Icon name="lucide:copy" class="size-4" />
             <span class="hidden sm:inline">Copier le lien</span>
             <span class="sm:hidden">Lien</span>
           </button>
-          <NuxtLink
+          <!-- <NuxtLink
             to="/outils/fiche-tech-builder"
             class="rounded p-1.5 text-white/50 transition hover:bg-white/10 hover:text-white"
             aria-label="Quitter la fiche technique"
           >
             <Icon name="lucide:x" class="size-5" />
-          </NuxtLink>
+          </NuxtLink> -->
         </div>
       </div>
 
       <nav
         v-if="viewMode === 'modifier' && step >= 1"
-        class="mx-auto grid max-w-6xl grid-cols-4 gap-1 px-4 pb-3 md:px-6"
+        class="mx-auto grid max-w-6xl grid-cols-4 gap-2 md:gap-4 px-4 pb-3 pt-2 md:px-6"
         aria-label="Étapes de la fiche technique"
       >
         <button
           v-for="item in steps"
           :key="item.number"
           type="button"
-          class="rounded px-2 py-2 text-sm transition"
+          class="rounded-md px-2 py-1 text-sm transition"
           :class="
             step === item.number
-              ? 'bg-[#C47CF7] text-[#0E0E10]'
-              : step > item.number
-                ? 'bg-white/10 text-white/80 hover:bg-white/15'
-                : 'bg-white/[0.04] text-white/45 hover:bg-white/10'
+              ? 'bg-[#EEF77A] text-[#0E0E10]'
+              : 'bg-white/[0.1] text-white hover:bg-white/20'
           "
           @click="goToStep(item.number)"
         >
-          {{ item.number }}. {{ item.label }}
+          {{ item.label }}
         </button>
       </nav>
     </header>
@@ -981,12 +989,11 @@ function removeCue(item: FicheSoundItem, index: number) {
 
       <template v-else-if="session">
         <!-- Shared link landing page -->
-        <div v-if="viewMode === 'overview'" class="mx-auto max-w-4xl">
-          <p class="text-sm uppercase tracking-[0.2em] text-[#C47CF7]">Fiche technique</p>
+        <div v-if="viewMode === 'overview'" class="mx-auto max-w-6xl">
           <h1 class="mt-3 font-mattone text-3xl md:text-5xl">
             {{ forms.general.event || forms.general.collective || 'Fiche technique' }}
           </h1>
-          <p class="mt-4 max-w-2xl text-base leading-relaxed text-white/65">
+          <p class="mt-4 max-w-2xl text-base leading-relaxed text-white">
             {{
               [forms.general.collective, forms.general.venue, formatDateLabel(forms.general.date)]
                 .filter(Boolean)
@@ -994,62 +1001,39 @@ function removeCue(item: FicheSoundItem, index: number) {
             }}
           </p>
 
-          <section class="mt-8">
-            <h2 class="font-mattone text-2xl">Informations générales</h2>
-            <div class="mt-4 grid gap-4 sm:grid-cols-2">
-              <div class="rounded-lg border border-white/10 bg-white/[0.04] p-4">
-                <p class="text-xs uppercase tracking-wide text-white/40">Collectif</p>
-                <p class="mt-1 whitespace-pre-line text-sm text-white/85">
-                  {{ forms.general.collective || '—' }}
-                </p>
-              </div>
-              <div class="rounded-lg border border-white/10 bg-white/[0.04] p-4">
-                <p class="text-xs uppercase tracking-wide text-white/40">Évènement</p>
-                <p class="mt-1 whitespace-pre-line text-sm text-white/85">
-                  {{ forms.general.event || '—' }}
-                </p>
-              </div>
-              <div class="rounded-lg border border-white/10 bg-white/[0.04] p-4">
-                <p class="text-xs uppercase tracking-wide text-white/40">Lieu</p>
-                <p class="mt-1 whitespace-pre-line text-sm text-white/85">
-                  {{ forms.general.venue || '—' }}
-                </p>
-              </div>
-              <div class="rounded-lg border border-white/10 bg-white/[0.04] p-4">
-                <p class="text-xs uppercase tracking-wide text-white/40">Date</p>
-                <p class="mt-1 text-sm text-white/85">
-                  {{ formatDateLabel(forms.general.date) || '—' }}
-                </p>
-              </div>
-              <div class="rounded-lg border border-white/10 bg-white/[0.04] p-4 sm:col-span-2">
-                <p class="text-xs uppercase tracking-wide text-white/40">Accès</p>
-                <p class="mt-1 whitespace-pre-line text-sm text-white/85">
-                  {{ forms.general.access || '—' }}
-                </p>
-              </div>
-            </div>
-          </section>
 
           <section class="mt-8">
-            <h2 class="font-mattone text-2xl">Horaires</h2>
+            <h2 class="text-sm text-white">Résumé des informations</h2>
             <div class="mt-4 divide-y divide-white/10 rounded-lg border border-white/10 bg-white/[0.04]">
+              <div class="flex flex-col gap-1 px-4 py-3 sm:flex-row sm:items-baseline sm:justify-between sm:gap-2">
+                <span class="text-sm text-white/55">Date</span>
+                <span class="text-sm font-medium text-white/90">{{ formatDateLabel(forms.general.date)}}</span>
+              </div>
+              <div class="flex flex-col gap-1 px-4 py-3 sm:flex-row sm:items-baseline sm:justify-between sm:gap-2">
+                <span class="text-sm text-white/55">Lieu</span>
+                <span class="text-sm font-medium text-white/90">{{forms.general.venue}}</span>
+              </div>
+              <div class="flex flex-col gap-1 px-4 py-3 sm:flex-row sm:items-baseline sm:justify-between sm:gap-2">
+                <span class="text-sm text-white/55">Information d'accès</span>
+                <span class="text-sm font-medium text-white/90">{{forms.general.access}}</span>
+              </div>
               <div
                 v-for="field in scheduleRows"
                 :key="field.key"
-                class="flex flex-col gap-1 px-4 py-3 sm:flex-row sm:items-baseline sm:justify-between sm:gap-6"
+                class="flex flex-col gap-1 px-4 py-3 sm:flex-row sm:items-baseline sm:justify-between sm:gap-2"
               >
                 <span class="text-sm text-white/55">{{ field.label }}</span>
-                <span class="text-sm font-medium text-white/90">{{ field.value || '—' }}</span>
+                <span class="text-sm font-medium text-white/90">{{ field.value || '-' }}</span>
               </div>
             </div>
           </section>
 
-          <section v-if="forms.details.notes" class="mt-8">
+          <!-- <section v-if="forms.details.notes" class="mt-8">
             <h2 class="font-mattone text-2xl">Détails</h2>
             <p class="mt-3 whitespace-pre-line text-sm leading-relaxed text-white/70">
               {{ forms.details.notes }}
             </p>
-          </section>
+          </section> -->
 
           <div class="mt-8 flex flex-wrap gap-3">
             <button type="button" :class="primaryButton" @click="setViewMode('modifier')">
@@ -1058,15 +1042,15 @@ function removeCue(item: FicheSoundItem, index: number) {
             </button>
             <button type="button" :class="secondaryButton" @click="setViewMode('technicien')">
               <Icon name="lucide:sliders-horizontal" class="mr-2 inline size-4" />
-              Espace technicien
+              Espace technicien∙ne
             </button>
-            <a :href="pdfUrl" download class="inline-flex items-center gap-2 rounded border border-[#C47CF7]/40 px-4 py-2 text-sm text-[#C47CF7] transition hover:bg-[#C47CF7] hover:text-[#0E0E10]">
-              <Icon name="lucide:file-down" class="size-4" />
+            <a :href="pdfUrl" download :class="secondaryButton">
+              <Icon name="lucide:file-down" class="mr-2 inline size-4" />
               Télécharger le PDF
             </a>
           </div>
 
-          <p class="mt-6 text-xs text-white/35">
+          <p class="mt-6 text-sm text-white">
             Le PDF contient un QR code vers ce lien de partage.
           </p>
         </div>
@@ -1075,7 +1059,7 @@ function removeCue(item: FicheSoundItem, index: number) {
         <div v-else-if="viewMode === 'technicien'" class="mx-auto max-w-5xl">
           <div class="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
             <div>
-              <p class="text-sm uppercase tracking-[0.2em] text-[#C47CF7]">Espace technicien</p>
+              <p class="text-sm uppercase tracking-[0.2em] text-[#C47CF7]">Espace technicien∙ne</p>
               <h1 class="mt-3 font-mattone text-3xl md:text-4xl">
                 {{ forms.general.event || forms.general.collective || 'Fiche technique' }}
               </h1>
@@ -1330,7 +1314,7 @@ function removeCue(item: FicheSoundItem, index: number) {
           <section class="mt-8 rounded-lg border border-[#C47CF7]/25 bg-[#C47CF7]/[0.06] p-5">
             <h2 class="font-mattone text-xl">Partager et exporter</h2>
             <p class="mt-2 text-sm leading-relaxed text-white/65">
-              Le lien public ouvre l’aperçu de la fiche. L’espace technicien est accessible depuis ce même lien.
+              Le lien public ouvre l’aperçu de la fiche. L’espace technicien∙ne est accessible depuis ce même lien.
               Le ZIP contient les fichiers audio préfixés par l’ordre des performances.
             </p>
             <div class="mt-4 flex flex-wrap gap-2">
@@ -1357,37 +1341,38 @@ function removeCue(item: FicheSoundItem, index: number) {
         <!-- Guided editor -->
         <template v-else>
         <!-- Step 0: save the session link -->
-        <section v-if="step === 0" class="mx-auto max-w-2xl">
-          <p class="text-sm uppercase tracking-[0.2em] text-[#C47CF7]">Avant de commencer</p>
-          <h1 class="mt-3 font-mattone text-3xl md:text-5xl">Enregistrer ce lien</h1>
-          <p class="mt-5 text-base leading-relaxed text-white/75">
+        <section v-if="step === 0" class="mx-auto max-w-6xl">
+          <h1 class="mt-3 font-mattone text-2xl md:text-5xl">Enregistrer ce lien</h1>
+          <p class="mt-5 text-base max-w-xl leading-relaxed text-white">
             Ce lien de session te permettra de retrouver ta fiche technique plus tard ou de la
             partager aux artistes. Note-le dans une note, sur un groupe WhatsApp ou ailleurs,
             tant que tu peux le retrouver.
           </p>
 
-          <div class="mt-7 rounded-lg border border-[#C47CF7]/30 bg-white/[0.04] p-4">
-            <label for="session-link" class="text-xs uppercase tracking-wide text-white/45">
-              Lien de session
-            </label>
-            <div class="mt-2 flex flex-col gap-2 sm:flex-row">
-              <input
-                id="session-link"
-                :value="shareLink"
-                readonly
-                class="min-w-0 flex-1 rounded border border-white/15 bg-[#0E0E10] px-3 py-2 text-sm text-white/80 outline-none"
-                @focus="$event.target.select()"
-              />
-              <button type="button" :class="primaryButton" @click="copyLink">
-                Copier
+            <div class="mt-8">
+              <button
+                type="button"
+                class="flex w-full flex-col items-center gap-1 rounded-xl bg-[#EEF77A] px-6 py-8 text-black transition hover:brightness-95 active:scale-[0.99]"
+                aria-label="Copier le lien de la session"
+                @click="copyLink"
+              >
+                <span class="flex w-full items-center justify-center gap-3">
+                  <span
+                    id="session-link"
+                    class="min-w-0 truncate text-xl md:text-3xl font-mattone tracking-tight"
+                  >
+                    {{ shareLink }}
+                  </span>
+                  <Icon name="lucide:copy" class="size-24 md:size-8" />
+                </span>
               </button>
             </div>
-            <p class="mt-3 text-xs text-white/40">
-              Toute personne qui possède ce lien peut modifier la fiche.
-            </p>
-          </div>
 
-          <div class="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
+          <p class="mt-8 text-sm text-white">
+            Toute personne qui possède ce lien peut voir et modifier la fiche.
+          </p>
+
+          <div class="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center font-mattone">
             <button type="button" :class="primaryButton" @click="dismissOnboarding">
               C’est noté
             </button>
@@ -1396,10 +1381,9 @@ function removeCue(item: FicheSoundItem, index: number) {
         </section>
 
         <!-- Step 1: general info -->
-        <section v-else-if="step === 1" class="mx-auto max-w-3xl">
-          <p class="text-sm uppercase tracking-[0.2em] text-[#C47CF7]">Étape 1</p>
+        <section v-else-if="step === 1" class="mx-auto max-w-6xl">
           <h1 class="mt-3 font-mattone text-3xl md:text-4xl">Infos générales</h1>
-          <p class="mt-3 text-white/60">Les informations de base de l’événement.</p>
+          <p class="mt-3 text-white">Commençons par le commencement.</p>
 
           <div class="mt-8 grid gap-5 md:grid-cols-2">
             <label :class="labelClass">
@@ -1462,7 +1446,7 @@ function removeCue(item: FicheSoundItem, index: number) {
             </label>
           </div>
 
-          <div class="mt-8 flex items-center justify-between gap-3 border-t border-white/10 pt-5">
+          <div class="mt-8 flex items-center justify-between gap-3  pt-5">
             <button type="button" :class="secondaryButton" @click="previousStep">
               Précédent
             </button>
@@ -1471,10 +1455,9 @@ function removeCue(item: FicheSoundItem, index: number) {
         </section>
 
         <!-- Step 2: schedule -->
-        <section v-else-if="step === 2" class="mx-auto max-w-3xl">
-          <p class="text-sm uppercase tracking-[0.2em] text-[#C47CF7]">Étape 2</p>
+        <section v-else-if="step === 2" class="mx-auto max-w-6xl">
           <h1 class="mt-3 font-mattone text-3xl md:text-4xl">Horaires de l’évènement</h1>
-          <p class="mt-3 text-white/60">Les temps forts de la journée.</p>
+          <p class="mt-3 text-white">Pour que personne ne soit en retard.</p>
 
           <div
             class="mt-6 flex flex-col gap-3 rounded-lg border border-white/10 bg-white/[0.04] p-4 sm:flex-row sm:items-center sm:justify-between"
@@ -1483,19 +1466,19 @@ function removeCue(item: FicheSoundItem, index: number) {
               <p class="text-sm font-medium text-white/80">
                 {{ scheduleUsesDates ? 'Horaires avec dates' : 'Horaires uniquement' }}
               </p>
-              <p class="mt-0.5 text-xs text-white/45">
+              <p class="mt-0.5 text-xs text-white/80">
                 {{
                   scheduleUsesDates
                     ? forms.general.date
                       ? `Dates préremplies sur le ${formatDateLabel(forms.general.date)}.`
                       : 'Les dates sont préremplies sur la date de l’évènement.'
-                    : 'Les horaires sont sur la date de l’évènement.'
+                    : 'Les horaires sont calés sur la date de l’évènement.'
                 }}
               </p>
             </div>
             <button
               type="button"
-              :class="secondaryButton"
+              :class="subtleButton"
               class="shrink-0 self-start sm:self-auto"
               @click="toggleScheduleDates"
             >
@@ -1517,7 +1500,7 @@ function removeCue(item: FicheSoundItem, index: number) {
                 <input
                   :value="datePart(forms.schedule[field.key] || '')"
                   type="date"
-                  :class="inputBase"
+                  :class="[inputBase, '']"
                   @input="onScheduleDateInput(field.key, $event)"
                   @blur="onScheduleDateBlur(field.key)"
                 />
@@ -1527,7 +1510,7 @@ function removeCue(item: FicheSoundItem, index: number) {
                   inputmode="numeric"
                   maxlength="5"
                   placeholder="HH:MM"
-                  :class="[inputBase, 'w-24 shrink-0']"
+                  :class="[inputBase, 'w-24']"
                   @input="onScheduleTimeInput(field.key, $event)"
                   @blur="onScheduleTimeBlur(field.key)"
                 />
@@ -1546,7 +1529,7 @@ function removeCue(item: FicheSoundItem, index: number) {
             </label>
           </div>
 
-          <div class="mt-8 flex items-center justify-between gap-3 border-t border-white/10 pt-5">
+          <div class="mt-8 flex items-center justify-between gap-3 pt-5">
             <button type="button" :class="secondaryButton" @click="previousStep">
               Précédent
             </button>
@@ -1555,11 +1538,10 @@ function removeCue(item: FicheSoundItem, index: number) {
         </section>
 
         <!-- Step 3: performances -->
-        <section v-else-if="step === 3" class="mx-auto max-w-3xl">
-          <p class="text-sm uppercase tracking-[0.2em] text-[#C47CF7]">Étape 3</p>
+        <section v-else-if="step === 3" class="mx-auto max-w-6xl">
           <h1 class="mt-3 font-mattone text-3xl md:text-4xl">Performances</h1>
-          <p class="mt-3 text-white/60">
-            Ajoute les performances, hostings et pauses dans l’ordre de passage.
+          <p class="mt-3 text-white">
+            Si vous partagez le lien de la session aux artistes, iels pourront remplir leur performances.
           </p>
 
           <div class="mt-8 space-y-3">
@@ -1583,9 +1565,9 @@ function removeCue(item: FicheSoundItem, index: number) {
             >
               <div class="flex items-start justify-between gap-3">
                 <div class="min-w-0">
-                  <p class="text-xs uppercase tracking-wide text-[#C47CF7]">
+                  <!-- <p class="text-xs uppercase tracking-wide text-[#C47CF7]">
                     {{ typeLabel(block.type) }}
-                  </p>
+                  </p> -->
                   <h2 class="mt-1 break-words font-mattone text-xl">
                     {{ blockTitle(block) }}
                   </h2>
@@ -1620,47 +1602,44 @@ function removeCue(item: FicheSoundItem, index: number) {
               </div>
             </article>
 
-            <p v-if="!blocks.length" class="rounded border border-dashed border-white/15 px-4 py-8 text-center text-white/45">
-              Aucun bloc pour l’instant. Ajoute une performance, un hosting ou une pause.
+            <p v-if="!blocks.length" class="rounded px-4 py-8 text-center text-white/45">
+              Aucun bloc ajouté pour le moment.
             </p>
           </div>
 
           <div v-if="!addChoiceOpen" class="mt-6">
             <button
               type="button"
-              class="flex w-full items-center justify-center gap-3 rounded-lg border border-dashed border-[#C47CF7]/50 py-6 text-[#C47CF7] transition hover:bg-[#C47CF7]/10"
+              class="flex w-full items-center justify-center gap-3 rounded-lg border border-[#C47CF7]/50 py-6 text-[#C47CF7] transition hover:bg-[#C47CF7]/10"
               @click="addChoiceOpen = true"
             >
-              <Icon name="lucide:plus" class="size-6" />
+            <Icon name="lucide:plus" class="size-6" />
               <span class="font-mattone text-lg">Ajouter un bloc</span>
             </button>
           </div>
 
-          <div v-else class="mt-6 rounded-lg border border-white/15 bg-white/[0.04] p-4">
-            <p class="text-sm text-white/60">Quel type de bloc veux-tu ajouter ?</p>
+          <div v-else class="mt-6 rounded-lg bg-white/[0.04] p-4">
+            <p class="text-sm text-white/60">Quel bloc ajouter ?</p>
             <div class="mt-3 grid gap-2 sm:grid-cols-3">
               <button
                 type="button"
-                class="rounded border border-white/15 px-4 py-3 text-left transition hover:border-[#C47CF7] hover:bg-[#C47CF7]/10"
+                class="rounded border border-white/10 px-4 py-3 text-left transition hover:border-[#C47CF7] hover:bg-[#C47CF7]/10"
                 @click="openCreate('performance')"
               >
-                <Icon name="lucide:music" class="size-5 text-[#C47CF7]" />
                 <span class="mt-1 block font-mattone">Performance</span>
               </button>
               <button
                 type="button"
-                class="rounded border border-white/15 px-4 py-3 text-left transition hover:border-[#C47CF7] hover:bg-[#C47CF7]/10"
+                class="rounded border border-white/10 px-4 py-3 text-left transition hover:border-[#C47CF7] hover:bg-[#C47CF7]/10"
                 @click="openCreate('hosting')"
               >
-                <Icon name="lucide:mic-vocal" class="size-5 text-[#C47CF7]" />
                 <span class="mt-1 block font-mattone">Hosting</span>
               </button>
               <button
                 type="button"
-                class="rounded border border-white/15 px-4 py-3 text-left transition hover:border-[#C47CF7] hover:bg-[#C47CF7]/10"
+                class="rounded border border-white/10 px-4 py-3 text-left transition hover:border-[#C47CF7] hover:bg-[#C47CF7]/10"
                 @click="openCreate('pause')"
               >
-                <Icon name="lucide:coffee" class="size-5 text-[#C47CF7]" />
                 <span class="mt-1 block font-mattone">Pause</span>
               </button>
             </div>
@@ -1673,7 +1652,7 @@ function removeCue(item: FicheSoundItem, index: number) {
             </button>
           </div>
 
-          <div class="mt-8 flex items-center justify-between gap-3 border-t border-white/10 pt-5">
+          <div class="mt-8 flex items-center justify-between gap-3 pt-5">
             <button type="button" :class="secondaryButton" @click="previousStep">
               Précédent
             </button>
@@ -1682,8 +1661,7 @@ function removeCue(item: FicheSoundItem, index: number) {
         </section>
 
         <!-- Step 4: details -->
-        <section v-else-if="step === 4" class="mx-auto max-w-3xl">
-          <p class="text-sm uppercase tracking-[0.2em] text-[#C47CF7]">Étape 4</p>
+        <section v-else-if="step === 4" class="mx-auto max-w-6xl">
           <h1 class="mt-3 font-mattone text-3xl md:text-4xl">Détails</h1>
           <p class="mt-3 text-white/60">
             Un espace libre pour les informations complémentaires.
@@ -1702,9 +1680,9 @@ function removeCue(item: FicheSoundItem, index: number) {
           </label>
 
           <section class="mt-8 rounded-lg border border-[#C47CF7]/25 bg-[#C47CF7]/[0.06] p-5">
-            <h2 class="font-mattone text-xl">Espace technicien et exports</h2>
+            <h2 class="font-mattone text-xl">Espace technicien∙ne et exports</h2>
             <p class="mt-2 text-sm leading-relaxed text-white/65">
-              Le lien de partage ouvre l’aperçu de la fiche. L’espace technicien regroupe toutes les
+              Le lien de partage ouvre l’aperçu de la fiche. L’espace technicien∙ne regroupe toutes les
               informations sur une seule page et permet de les modifier. Le PDF contient un QR code
               vers le lien de partage ; le ZIP contient les fichiers audio préfixés par leur ordre de
               performance.
@@ -1734,19 +1712,19 @@ function removeCue(item: FicheSoundItem, index: number) {
                 <Icon name="lucide:archive" class="size-4" />
                 Aucun son à télécharger
               </span>
-              <button type="button" :class="secondaryButton" @click="setViewMode('technicien')">
+              <button type="button" :class="['inline-flex items-center gap-2 rounded border border-white/20 px-3 py-2 text-sm text-white/80 transition hover:border-white/40 hover:text-white']" @click="setViewMode('technicien')">
                 <Icon name="lucide:sliders-horizontal" class="mr-2 inline size-4" />
-                Ouvrir l’espace technicien
+                Espace technicien∙ne
               </button>
             </div>
           </section>
 
-          <div class="mt-8 flex items-center justify-between gap-3 border-t border-white/10 pt-5">
+          <div class="mt-8 flex items-center justify-between gap-3 pt-5">
             <button type="button" :class="secondaryButton" @click="previousStep">
               Précédent
             </button>
-            <button type="button" :class="secondaryButton" @click="setViewMode('overview')">
-              Voir l’aperçu de la fiche
+            <button type="button" :class="primaryButton" @click="setViewMode('overview')">
+              Ouvrir le lien de partage
             </button>
           </div>
         </section>
@@ -1785,7 +1763,7 @@ function removeCue(item: FicheSoundItem, index: number) {
         >
           <div class="flex items-start justify-between gap-3">
             <div>
-              <p class="text-xs uppercase tracking-wide text-[#C47CF7]">
+              <p class="text-sm text-white/80">
                 {{ panel.mode === 'create' ? 'Nouveau bloc' : 'Modifier le bloc' }}
               </p>
               <h2 class="mt-1 font-mattone text-2xl">{{ typeLabel(panel.type) }}</h2>
@@ -1802,18 +1780,18 @@ function removeCue(item: FicheSoundItem, index: number) {
 
           <div v-if="panel.type === 'performance'" class="mt-6 space-y-4">
             <label :class="labelClass">
-              Nom de l’artiste / du groupe
+              Artiste / Groupe
               <input
                 v-model="panel.payload.artist"
                 type="text"
                 :class="inputClass"
-                placeholder="Ex. Nom de l’artiste"
+                placeholder="Ex: Mami Wata"
               />
             </label>
 
             <div>
               <div class="flex items-baseline justify-between gap-3">
-                <span :class="labelClass">Sons</span>
+                <span :class="labelClass">Son</span>
                 <span v-if="panelSounds.length" class="text-xs text-white/40">
                   {{ panelSounds.length }} élément{{ panelSounds.length > 1 ? 's' : '' }}
                 </span>
@@ -1843,63 +1821,65 @@ function removeCue(item: FicheSoundItem, index: number) {
                     v-if="item.kind === 'instrument'"
                     class="mt-3 block text-xs text-white/55"
                   >
-                    Instrument et branchement
+                    Instrument, branchement et besoins
                     <input
                       v-model="item.text"
                       type="text"
                       :class="inputClass"
-                      placeholder="Ex. Guitare via DI, ampli Fender, synthé stéréo…"
+                      placeholder="Ex. Guitare via DI, carte son, synthé stéréo, besoin d'un pied de micro…"
                     />
                   </label>
 
                   <p v-else-if="item.kind === 'voice'" class="mt-2 text-xs text-white/45">
-                    Voix — aucun détail supplémentaire à préciser.
+                    Aucun détail supplémentaire à préciser.
                   </p>
 
                   <template v-else>
-                    <label class="mt-3 block text-xs text-white/55">
-                      Décris le fichier ou joins-le
-                      <input
-                        v-model="item.text"
-                        type="text"
-                        :class="inputClass"
-                        placeholder="Ex. Intro, bande-son, sample…"
-                      />
-                    </label>
-
-                    <label class="mt-3 block text-xs text-white/55">
-                      Informations de lancement — quand lancer le son
-                      <textarea
-                        v-model="item.launch"
-                        rows="2"
-                        :class="inputClass"
-                        placeholder="Ex. Lancer au début de la performance, après l’intro parlée, sur le top du batteur…"
-                      />
-                    </label>
-
-                    <div class="mt-2 flex flex-wrap items-center gap-2">
-                      <label
-                        class="inline-flex cursor-pointer items-center gap-2 rounded border border-white/20 px-3 py-1.5 text-xs text-white/80 transition hover:border-white/40 hover:text-white"
-                      >
-                        <Icon
-                          :name="
-                            uploadingSoundId === item.id
-                              ? 'lucide:loader-circle'
-                              : 'lucide:upload'
-                          "
-                          class="size-4"
-                          :class="{ 'animate-spin': uploadingSoundId === item.id }"
-                        />
-                        {{ item.file ? 'Remplacer le fichier' : 'Joindre un fichier audio' }}
-                        <input
-                          type="file"
-                          accept="audio/*,.mp3,.wav,.ogg,.oga,.flac,.m4a,.aac,.aiff,.aif,.opus,.webm"
-                          class="sr-only"
-                          :disabled="uploadingSoundId === item.id"
-                          @change="onSoundFileSelected(item, $event)"
-                        />
+                    <div class="mt-3 text-xs text-white/55">
+                      <label :for="`sound-description-${item.id}`">
+                        Écris le nom de la musique ou joins un fichier
                       </label>
-                      <span class="text-xs text-white/35">25 Mo max.</span>
+                      <div class="relative mt-1">
+                        <input
+                          :id="`sound-description-${item.id}`"
+                          :value="item.file ? item.file.name : item.text"
+                          type="text"
+                          :readonly="Boolean(item.file)"
+                          :class="[
+                            inputBase,
+                            'pr-28',
+                            item.file ? 'cursor-not-allowed text-white/60' : '',
+                          ]"
+                          placeholder="Ex. Intro, bande-son, sample…"
+                          @input="onSoundTextInput(item, $event)"
+                        />
+                        <label
+                          class="absolute inset-y-0 right-1.5 my-auto inline-flex h-7 cursor-pointer items-center gap-1.5 rounded border border-white/15 bg-[#0E0E10]/90 px-2 text-xs text-white/70 transition hover:border-[#C47CF7]/60 hover:text-white"
+                        >
+                          <Icon
+                            :name="
+                              uploadingSoundId === item.id
+                                ? 'lucide:loader-circle'
+                                : item.file
+                                  ? 'lucide:refresh-cw'
+                                  : 'lucide:paperclip'
+                            "
+                            class="size-3.5"
+                            :class="{ 'animate-spin': uploadingSoundId === item.id }"
+                          />
+                          {{ item.file ? 'Remplacer' : 'Joindre' }}
+                          <input
+                            type="file"
+                            accept="audio/*,.mp3,.wav,.ogg,.oga,.flac,.m4a,.aac,.aiff,.aif,.opus,.webm"
+                            class="sr-only"
+                            :disabled="uploadingSoundId === item.id"
+                            @change="onSoundFileSelected(item, $event)"
+                          />
+                        </label>
+                      </div>
+                      <p class="mt-1 text-[11px] text-white/35">
+                        25 Mo max. Minimum MP3 320kbps recommandé.
+                      </p>
                     </div>
 
                     <div
@@ -1986,9 +1966,15 @@ function removeCue(item: FicheSoundItem, index: number) {
                       </div>
                     </div>
 
-                    <p v-else class="mt-2 text-xs text-white/35">
-                      Envoie un fichier audio pour pouvoir ajouter des cues lumière timés.
-                    </p>
+                    <label class="mt-3 block text-xs text-white/55">
+                      Quand lancer le son
+                      <textarea
+                        v-model="item.launch"
+                        rows="2"
+                        :class="inputClass"
+                        placeholder="Ex. Lancer au début de la performance, après l’intro parlée, à l'arrivée sur scène…"
+                      />
+                    </label>
                   </template>
                 </div>
               </div>
@@ -2012,6 +1998,25 @@ function removeCue(item: FicheSoundItem, index: number) {
                 </button>
               </div>
             </div>
+            <label :class="labelClass">
+              Lumière
+              <textarea
+                v-model="panel.payload.lightCues"
+                rows="3"
+                :class="inputClass"
+                placeholder="Ambiances, couleurs, changements…"
+              />
+            </label>
+
+            <label :class="labelClass">
+              Détails
+              <textarea
+                v-model="panel.payload.details"
+                rows="3"
+                :class="inputClass"
+                placeholder="Informations complémentaires, demandes particulières, contexte…"
+              />
+            </label>
 
             <label :class="labelClass">
               Trigger warning
@@ -2019,19 +2024,10 @@ function removeCue(item: FicheSoundItem, index: number) {
                 v-model="panel.payload.triggerWarning"
                 rows="3"
                 :class="inputClass"
-                placeholder="Sujets sensibles, contenus à prévenir…"
+                placeholder="Sujets sensibles, accessibilité..."
               />
             </label>
 
-            <label :class="labelClass">
-              Cue lumières
-              <textarea
-                v-model="panel.payload.lightCues"
-                rows="3"
-                :class="inputClass"
-                placeholder="Ambiances, cues, changements lumière…"
-              />
-            </label>
           </div>
 
           <div v-else-if="panel.type === 'hosting'" class="mt-6 space-y-4">

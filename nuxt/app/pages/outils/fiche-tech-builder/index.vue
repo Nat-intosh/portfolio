@@ -5,9 +5,9 @@ import {
 } from '~/composables/useFicheSession'
 
 useSeoMeta({
-  title: 'Fiche technique — Nell Vandaele',
+  title: 'Fiche technique builder — Nell Vandaele',
   description:
-    'Créez et partagez une fiche technique de spectacle : infos générales, horaires, performances, hosting et pauses.',
+    'Créez et partagez une fiche technique pour votre évènement : infos générales, horaires, performances, hosting et pauses.',
 })
 
 const router = useRouter()
@@ -46,32 +46,33 @@ async function resumeSession() {
 
 <template>
   <main class="bg-[#0E0E10] font-porpora text-white">
-    <section class="mx-auto max-w-5xl px-5 pb-24 pt-28 md:px-8 md:pt-36">
-      <p class="text-sm uppercase tracking-[0.2em] text-[#C47CF7]">Outil</p>
-      <h1 class="mt-4 font-mattone text-4xl md:text-6xl">Fiche technique</h1>
-      <p class="mt-5 max-w-2xl text-lg leading-relaxed text-white/75">
-        Préparez la fiche technique de votre événement, ajoutez les performances,
-        hostings et pauses, puis partagez un lien unique avec les artistes.
+    <section class="mx-auto max-w-6xl px-5 pb-24 pt-28 md:px-8 md:pt-36">
+      <h1 class="font-mattone font-bold text-4xl md:text-6xl">Fiche tech builder</h1>
+      <p class="mt-4 inline-block whitespace-nowrap rounded-lg bg-[#EDF77C] px-2 py-1.5 text-sm leading-none text-[#0E0E10]">Alpha</p>
+      <p class="mt-4 max-w-xl text-lg leading-relaxed text-white">
+        Un outil simple de création de fiche technique à destinations des organisateur∙ice∙s d’évènements avec options de partages et de collaborations.
       </p>
-
+      <p class="mt-4 max-w-xl text-sm leading-relaxed text-white">
+        <Icon name="lucide:triangle-exclamation-point" class="inline size-4" />
+        Phase de test, le contenu n'est pour l'instant pas enregistré de manière sécurisée, ne comptez pas sur une quelconque fiabilité de l'outil pour le moment.
+      </p>
+      <h2 class="mt-16 font-mattone text-2xl md:text-3xl">On commence par où ?</h2>
       <div class="mt-10 grid gap-5 md:grid-cols-2">
         <button
           type="button"
-          class="group rounded-lg border border-[#C47CF7]/40 bg-[#C47CF7] px-6 py-8 text-left text-[#0E0E10] transition hover:bg-[#F59BD3] disabled:cursor-wait disabled:opacity-60"
+          class="group rounded-lg bg-gradient-to-b from-[#6A4CF6] to-[#3F2D85] px-6 py-16 md:py-8 text-left text-white transition disabled:cursor-wait disabled:opacity-60"
           :disabled="creating"
           @click="startFromScratch"
         >
-          <Icon name="lucide:sparkles" class="size-7" />
-          <span class="mt-4 block font-mattone text-2xl">Commencer de zéro</span>
-          <span class="mt-2 block text-sm opacity-80">
+          <span class="block font-mattone text-2xl">Commencer de zéro</span>
+          <span class="mt-2 block text-sm">
             Crée une nouvelle fiche et génère un lien de session.
           </span>
         </button>
 
-        <div class="rounded-lg border border-white/15 bg-white/[0.04] px-6 py-8">
-          <Icon name="lucide:link" class="size-7 text-[#C47CF7]" />
-          <h2 class="mt-4 font-mattone text-2xl">Reprendre une session</h2>
-          <p class="mt-2 text-sm text-white/65">
+        <div class="rounded-lg border border-white/2 bg-white/[0.04] px-6 py-8">
+          <h2 class="font-mattone text-2xl">Reprendre une session</h2>
+          <p class="mt-2 text-sm text-white">
             Colle le lien que tu as enregistré.
           </p>
           <div class="mt-4 flex flex-col gap-2 sm:flex-row">
@@ -97,9 +98,8 @@ async function resumeSession() {
         {{ error }}
       </p>
 
-      <p class="mt-8 text-sm text-white/45">
-        Le lien de session permet à toute personne qui le possède de modifier la fiche.
-        Garde-le dans un endroit sûr.
+      <p class="mt-8 text-sm text-white/80">
+        En appuyant sur un des boutons ci-dessus tu acceptes le traitement des données et l’utilisation des cookies nécessaires au bon fonctionnement de l’outil. J’adore les cookies hésitez pas à en mettre au catering.
       </p>
     </section>
   </main>

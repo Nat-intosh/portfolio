@@ -185,11 +185,14 @@ export default defineEventHandler(async (event) => {
         }
       }
     }
-    if (block.payload.triggerWarning) {
-      line(doc, 'Trigger warning', block.payload.triggerWarning)
-    }
     if (block.payload.lightCues) {
       line(doc, 'Cues lumière', block.payload.lightCues)
+    }
+    if (block.payload.details) {
+      line(doc, 'Détails', block.payload.details)
+    }
+    if (block.payload.triggerWarning) {
+      line(doc, 'Trigger warning', block.payload.triggerWarning)
     }
   }
 

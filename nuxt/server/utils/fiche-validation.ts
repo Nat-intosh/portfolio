@@ -9,7 +9,7 @@ const SECTION_FIELDS: Record<(typeof SECTION_NAMES)[number], string[]> = {
 }
 
 const BLOCK_FIELDS: Record<(typeof BLOCK_TYPES)[number], string[]> = {
-  performance: ['artist', 'sounds', 'triggerWarning', 'lightCues'],
+  performance: ['artist', 'sounds', 'details', 'triggerWarning', 'lightCues'],
   hosting: ['notes'],
   pause: ['minutes'],
 }
